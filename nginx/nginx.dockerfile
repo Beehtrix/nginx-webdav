@@ -11,6 +11,9 @@
 ARG BASE_TAG="resty-1.31.8.1-cb221b1230c6"
 FROM ghcr.io/hepcdn/nginx-webdav-base:${BASE_TAG}
 
+# Reported at runtime in gossip messages and the User-Agent header. CI passes
+# a release tag or `git describe --always --tags`; for local builds, pass
+# --build-arg VERSION="$(git describe --always --tags --dirty)".
 ARG VERSION="0.0.1"
 ENV VERSION=${VERSION}
 

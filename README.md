@@ -56,7 +56,8 @@ The full list of json configuration settings can be seen in `nginx/lua/config.lu
 3. Build and run the Podman containers using the following command:
 
 ```sh
-podman build -t nginx-webdav -f nginx/nginx.dockerfile ./nginx
+podman build -t nginx-webdav -f nginx/nginx.dockerfile \
+   --build-arg VERSION="$(git describe --always --tags --dirty)" ./nginx
 
 mkdir data
 echo 'Hello, world!' > data/hello.txt
@@ -71,6 +72,13 @@ podman run -d -p 8080:8080 \
 ```
 
 You can reload the configuration with `podman exec <name> nginx -s reload`
+
+The `VERSION` build argument is reported by each server in its gossip messages
+(visible in `GET /gossip` to authenticated users) and in its outbound
+`User-Agent`. Images built by CI set it to the release version for releases and
+to the output of `git describe --always --tags` (e.g. `v0.5.1-4-geb5414a`)
+otherwise, so you can tell which commit a host is running. If you omit the
+build argument, it defaults to `0.0.1`.
 
 ### Testing
 

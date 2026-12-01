@@ -128,9 +128,17 @@ jobs:
 
       - name: Build application image
         run: |
-          VERSION=$(echo "${{ github.ref }}" | sed -e 's,.*/\(.*\),\1,')
-          [[ "${{ github.ref }}" == "refs/tags/"* ]] && VERSION=$(echo "$VERSION" | sed -e 's/^v//')
-          [ "$VERSION" == "main" ] && VERSION=latest
+          # VERSION is baked into the image and reported at runtime (gossip
+          # messages, User-Agent). A release reports its tag without the
+          # leading "v" (also the image tag). Every other build reports
+          # `git describe` (<tag>-<commits since tag>-g<short sha>, or just
+          # the short sha if no tag is reachable), so a running image can be
+          # traced to a commit; branch names like "main" identify nothing.
+          if [[ "${{ github.ref }}" == "refs/tags/"* ]]; then
+            VERSION=$(echo "${{ github.ref }}" | sed -e 's,.*/\(.*\),\1,' -e 's/^v//')
+          else
+            VERSION=$(git describe --always --tags)
+          fi
           IMAGE_ID=$(echo "ghcr.io/${{ github.repository_owner }}/$IMAGE_NAME" | tr '[A-Z]' '[a-z]')
           if [ "${{ steps.base_check.outputs.complete }}" == "true" ] || [ "${{ github.event_name }}" == "push" ] || [ "${{ github.event_name }}" == "release" ]; then
             # The base is a complete manifest list in the registry (already
